@@ -66,15 +66,17 @@ describe('plugin-build → plugin-build-jenkins delegation', () => {
   })
 
   it('appends the Jenkins job link to renderFeatures output', () => {
-    const result = pluginBuildDef.feature('renderFeatures', {
+    const subscription = {
       id: 5,
       node: { id: 'service:build:jenkins:1' },
       parameters: {
         'service:build:jenkins:url': 'https://ci.example.org',
         'service:build:jenkins:job': 'ligoj-build',
       },
-    })
-    expect(result.length).toBe(1)
+    }
+    const result = pluginBuildDef.feature('renderFeatures', subscription)
+    // All the features of the tool, whatever their number: the job link, then the build button
+    expect(result.length).toBe(pluginBuildJenkinsDef.feature('renderFeatures', subscription).length)
     for (const node of result) expect(node.__v_isVNode).toBe(true)
     expect(result[0].props.href).toBe('https://ci.example.org/job/ligoj-build')
   })
